@@ -1,14 +1,15 @@
 import { AiSection } from "@/components/site/ai-section";
-import { ClickBloom } from "@/components/site/click-bloom";
 import { FaqSection } from "@/components/site/faq-section";
 import { Footer } from "@/components/site/footer";
 import { FullscreenSection } from "@/components/site/fullscreen-section";
 import { Hero } from "@/components/site/hero";
-import { LocalSection } from "@/components/site/local-section";
+import { latestRelease } from "@/components/site/latest-release";
 import { Navbar } from "@/components/site/navbar";
 import { ReadingSection } from "@/components/site/reading-section";
 import { ArtifactsSection } from "@/components/site/artifacts-section";
-import { SyntaxSection } from "@/components/site/syntax-section";
+import { FeatureCardsSection } from "@/components/site/feature-cards-section";
+import { githubUrl, releasesUrl } from "@/components/site/site-links";
+import { PromoSection } from "@/components/site/promo-section";
 
 export default function Home() {
   const structuredData = {
@@ -17,11 +18,11 @@ export default function Home() {
     name: "观墨 Guanmo",
     applicationCategory: "ProductivityApplication",
     operatingSystem: "Windows",
-    description: "一个面向阅读体验的开源 Markdown 桌面应用。",
-    softwareVersion: "1.6.1",
+    description: "面向长文阅读、原地编辑与 AI 辅助理解的开源 Markdown 应用。",
+    softwareVersion: latestRelease?.version,
     license: "https://opensource.org/license/mit",
-    codeRepository: "https://github.com/we-used-to-be/Guanmo-open",
-    downloadUrl: "https://github.com/we-used-to-be/Guanmo-open/releases/latest",
+    codeRepository: githubUrl,
+    downloadUrl: releasesUrl,
   };
 
   return (
@@ -35,13 +36,12 @@ export default function Home() {
         <FullscreenSection />
         <AiSection />
         <ArtifactsSection />
-        <LocalSection />
-        <SyntaxSection />
+        <FeatureCardsSection />
+        <PromoSection />
         <FaqSection />
       </div>
       <Footer />
       </main>
-      <ClickBloom />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </>
   );

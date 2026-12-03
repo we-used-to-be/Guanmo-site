@@ -46,6 +46,16 @@ jobs:
           fi
           echo "NEXT_PUBLIC_GITHUB_STARS=$stars" >> "$GITHUB_ENV"
 
+      - name: Fetch latest Guanmo release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if release=$(gh api repos/we-used-to-be/Guanmo-open/releases/latest --jq '{tag: .tag_name, assets: [.assets[].browser_download_url]} | @json'); then
+            echo "GUANMO_RELEASE=$release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Could not fetch the latest release. The download section will link to GitHub Releases."
+          fi
+
       - name: Build static export
         run: npm run build
 

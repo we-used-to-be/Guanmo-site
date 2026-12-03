@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { githubUrl } from "./site-links";
 
 const githubStars = process.env.NEXT_PUBLIC_GITHUB_STARS;
 const githubLabel = githubStars && /^\d+$/.test(githubStars)
@@ -10,8 +11,8 @@ const githubLabel = githubStars && /^\d+$/.test(githubStars)
   : "GitHub";
 const links = [
   { label: "功能", href: "#features" },
-  { label: githubLabel, href: "https://github.com/we-used-to-be/Guanmo-open", external: true },
-  { label: "下载", href: "https://github.com/we-used-to-be/Guanmo-open/releases/latest", external: true },
+  { label: "下载", href: "#download" },
+  { label: githubLabel, href: githubUrl, external: true },
 ];
 const assetBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -53,13 +54,14 @@ export function Navbar() {
           type="button"
           aria-label={open ? "关闭菜单" : "打开菜单"}
           aria-expanded={open}
+          aria-controls="mobile-nav"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? <X size={19} strokeWidth={1.7} /> : <Menu size={19} strokeWidth={1.7} />}
         </button>
       </div>
 
-      <div className={`mobile-nav ${open ? "mobile-nav--open" : ""}`}>
+      <div className={`mobile-nav ${open ? "mobile-nav--open" : ""}`} id="mobile-nav" inert={!open}>
         {links.map((link) => (
           <a
             key={link.label}

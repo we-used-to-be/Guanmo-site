@@ -1,35 +1,27 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { Reveal } from "./reveal";
+import { BellRing, BookOpenText, Brain, FilePenLine, Globe, Library, ListChecks, ScanText } from "lucide-react";
+import { ScreenshotDemo } from "./screenshot-demo";
+
+const stages = ["user-shot-01.png", "user-shot-02.png", "user-shot-03.png", "user-shot-04.png"];
+const capabilities = [
+  { icon: ScanText, label: "读取选区与上下文" },
+  { icon: BookOpenText, label: "阅读文档" },
+  { icon: FilePenLine, label: "改写选区" },
+  { icon: Library, label: "检索知识库" },
+  { icon: Globe, label: "联网搜索" },
+  { icon: Brain, label: "长期记忆" },
+  { icon: ListChecks, label: "查找阅读成果" },
+  { icon: BellRing, label: "生成提醒" },
+];
 
 export function AiSection() {
-  const reduced = useReducedMotion();
-
   return (
-    <section className="story-section ai-section">
-      <div className="section-index">03</div>
-      <div className="section-grid section-grid--ai">
-        <Reveal className="section-intro">
-          <p className="section-kicker">选中 / ASK</p>
-          <h2>选中即洞察</h2>
-          <p>选中文本，右键添加，马上提问。让 AI 读取选区内容与选区上下文，对目标进行解释或修改。</p>
-        </Reveal>
-
-        <div className="selection-stage">
-          <Reveal delay={0.08}>
-            <p className="selection-copy">
-              在知识的海洋里，我们常常需要一座灯塔。选中文本后，
-              <motion.span className="selection-highlight" initial={{ backgroundSize: "0% 100%" }} whileInView={{ backgroundSize: "100% 100%" }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: reduced ? 0 : 1, delay: 0.25, ease: "easeOut" }}>
-                灵感与理解就即点亮，问题有了方向，阅读不再孤单。
-              </motion.span>
-            </p>
-            <div className="margin-note">
-              <span className="margin-note-line" />
-              <span>选中文本，<br />右键添加</span>
-            </div>
-          </Reveal>
-        </div>
+    <section className="story-section" aria-label="AI 辅助阅读">
+      <div className="section-heading"><h2>选中内容，让 AI 来解释</h2><p>选中文字，通过右键菜单发起提问，让疑问烟消云散。</p></div>
+      <ScreenshotDemo kind="ai" stages={stages} label="选中文字，通过右键菜单选择解释，在助手中查看回答。" />
+      <div className="ai-capabilities" aria-label="AI 助手能力">
+        {capabilities.map(({ icon: Icon, label }) => <div key={label}><Icon size={24} aria-hidden="true" /><span>{label}</span></div>)}
       </div>
     </section>
   );

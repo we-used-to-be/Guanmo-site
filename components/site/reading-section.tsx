@@ -1,55 +1,28 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { Reveal } from "./reveal";
+import { useReducedMotion } from "motion/react";
+import { useCenteredDemo } from "./use-centered-demo";
+
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function ReadingSection() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useCenteredDemo(ref);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
-  const viewportTop = useTransform(scrollYProgress, [0.08, 0.8], ["8%", "62%"]);
-
   return (
-    <section className="story-section reading-section" id="features" ref={sectionRef}>
-      <div className="section-index">01</div>
-      <div className="section-grid">
-        <Reveal className="section-intro">
-          <p className="section-kicker">阅读 / FOCUS</p>
-          <h2>长文档，<br />也能读得轻松</h2>
-          <p>全文先建立预览模型，只挂载视区附近的内容。首屏 DOM 不随文档长度线性增长，滚动时局部块按需更新。</p>
-        </Reveal>
-
-        <div className="reading-stage reading-stage--virtual" aria-label="虚拟化预览局部渲染示意">
-          <Reveal delay={0.1}>
-            <div className="virtual-stage-meta">
-              <span><i className="virtual-status-dot" />MarkdownPreviewModel</span>
-              <span>全文结构 / blocks</span>
-            </div>
-            <div className="virtual-stage">
-              <div className="virtual-model-column" aria-hidden="true">
-                <span className="virtual-model-label">FULL DOCUMENT</span>
-                {Array.from({ length: 12 }, (_, index) => (
-                  <span className="virtual-model-line" key={index} style={{ width: `${54 + ((index * 17) % 39)}%` }} />
-                ))}
-              </div>
-              <motion.div className="virtual-viewport" style={{ top: reduced ? "62%" : viewportTop }}>
-                <span className="virtual-viewport-label">VISIBLE RANGE</span>
-                <span className="virtual-visible-block virtual-visible-block--heading" />
-                <span className="virtual-visible-block" />
-                <span className="virtual-visible-block virtual-visible-block--short" />
-              </motion.div>
-              <div className="virtual-side-note">
-                <span className="virtual-side-rule" />
-                <span>只渲染可视区<br />附近的块</span>
-              </div>
-            </div>
-            <div className="virtual-stage-readout">
-              <span>model → viewport → local render</span>
-              <span>overscan: nearby blocks</span>
-            </div>
-          </Reveal>
+    <section className="story-section virtualization-section" aria-labelledby="virtualization-title">
+      <div className="section-heading"><h2 id="virtualization-title">虚拟化渲染，轻松阅读长文</h2><p>只渲染阅读位置附近的内容，让长文预览更轻盈。</p></div>
+      <div ref={ref} className={`virtualization-stage virtual-demo ${visible && !reduced ? "demo-playing" : ""} ${reduced ? "demo-reduced" : ""}`} role="img" aria-label="文档先完整显示，阅读位置附近的文字聚焦，随后出现对齐正文的观墨窗口。">
+        <div className="virtual-document" aria-hidden="true">
+          <div className="virtual-extra virtual-extra--before"><strong>山间观察笔记</strong><p>沿着山路出发，记录一路经过的溪谷、林地与光影。</p></div>
+          <div className="virtual-document-image"><Image src={`${base}/assets/guanmo-virtualization.png`} alt="" width={1440} height={900} sizes="(max-width: 760px) 90vw, 1000px" /></div>
+          <div className="virtual-extra virtual-extra--after"><strong>继续向山里走</strong><p>山路延伸到林间，脚下的石阶随着坡度缓缓向上。</p><p>再往前，树影与水声逐渐远去，笔记仍在继续。</p></div>
         </div>
+        <div className="virtual-fade virtual-fade--before" aria-hidden="true" />
+        <div className="virtual-fade virtual-fade--after" aria-hidden="true" />
+        <div className="virtual-window"><Image src={`${base}/assets/guanmo-virtualization.png`} alt="" width={1440} height={900} sizes="(max-width: 760px) 90vw, 1000px" /></div>
       </div>
     </section>
   );
