@@ -1,6 +1,7 @@
 import { ArrowDownToLine } from "lucide-react";
+import Image from "next/image";
 import { latestRelease } from "./latest-release";
-import { guideUrl, releasesUrl } from "./site-links";
+import { guideUrl, microsoftStoreUrl, releasesUrl } from "./site-links";
 
 export function Footer() {
   return (
@@ -18,6 +19,10 @@ export function Footer() {
               下载便携版 .zip
             </a>
           )}
+          <a className="button button--primary" href={microsoftStoreUrl} target="_blank" rel="noreferrer">
+            <span className="store-icon"><Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/microsoft-store-badge.svg`} alt="" width={161} height={44} /></span>
+            微软商店
+          </a>
         </div>
         <div className="footer-links">
           {latestRelease?.msiUrl && (
