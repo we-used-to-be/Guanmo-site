@@ -16,7 +16,7 @@ import {
   Sparkles,
   SunMedium,
 } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 
 const assetBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -25,10 +25,10 @@ const categories = [
     id: "reading",
     label: "阅读",
     items: [
-      { title: "浮动目录", description: "移到正文边缘即可展开目录，切换章节更直接。", image: "guanmo-toc.png", icon: PanelsTopLeft },
-      { title: "全屏背景", description: "为全屏阅读挑选背景，让长时间阅读更合眼。", image: "user-shot-11.png", icon: MoonStar },
-      { title: "阅读时长", description: "回顾每天花在文档上的时间。", visual: "time", icon: Clock3 },
-      { title: "左下角名言", description: "在阅读区一角，留一句喜欢的话。", image: "user-shot-08.png", icon: Quote },
+      { title: "浮动目录", description: "更简洁的目录样式，更佳的使用体验（到设置－编辑器－目录样式更改）。", visual: "toc", icon: PanelsTopLeft },
+      { title: "全屏背景", description: "为全屏阅读挑选背景，更符合自己的风格。", image: "user-shot-11.png", icon: MoonStar },
+      { title: "阅读时长", description: "记录阅读时光，见证点滴积累。", image: "user-shot-09.png", icon: Clock3 },
+      { title: "左下角文案自定义", description: "在阅读区一角，留下喜欢的话。", visual: "quote", icon: Quote },
     ],
   },
   {
@@ -36,17 +36,17 @@ const categories = [
     label: "外观",
     items: [
       { title: "自定义主题", description: "调整界面颜色，搭配自己的阅读习惯。", image: "user-shot-10.png", icon: Paintbrush2 },
-      { title: "阅读排版", description: "按文档切换字号、行距与页面宽度。", image: "guanmo-reading.png", icon: BookOpenText },
-      { title: "助手状态动画", description: "对话状态轻轻变化，生成进度一眼可见。", visual: "assistant", icon: Sparkles },
+      { title: "阅读排版", description: "配置合适的字号、行距与页面宽度。", visual: "typography", icon: BookOpenText },
+      { title: "AI 助手动画", description: "灵动的助手形象，为 AI 使用体验添彩。", visual: "assistant", icon: Sparkles },
     ],
   },
   {
     id: "ai",
     label: "AI",
     items: [
-      { title: "结合上下文解释", description: "从选中的段落出发，让 AI 参考附近内容。", image: "user-shot-04.png", icon: MessageCircleMore },
-      { title: "AI 助手小窗", description: "把助手收成小窗，边看正文边继续交流。", image: "user-shot-13.png", icon: PanelsTopLeft },
-      { title: "模型由你选择", description: "配置常用模型服务，也可连接 Ollama。", image: "guanmo-model-settings.png", icon: Layers3 },
+      { title: "结合上下文解释", description: "添加选区时，可自动或指定读取上下文，更好地完成回复。", visual: "context", icon: MessageCircleMore },
+      { title: "AI 助手小窗", description: "全屏模式下将 AI 助手收成小窗，边看正文边交流。", image: "user-shot-13.png", icon: PanelsTopLeft },
+      { title: "模型由你选择", description: "自行配置模型服务，也可连接 Ollama。", image: "guanmo-model-settings.png", icon: Layers3 },
     ],
   },
 ];
@@ -110,6 +110,7 @@ export function FeatureCardsSection() {
 
       <div
         className="feature-rail"
+        data-category={category.id}
         id="feature-panel"
         role="tabpanel"
         aria-labelledby={`feature-tab-${category.id}`}
@@ -124,21 +125,27 @@ export function FeatureCardsSection() {
 }
 
 function FeatureCard({ feature }: { feature: FeatureItem }) {
+  const cardRef = useRef<HTMLElement>(null);
+  const inView = useInView(cardRef, { amount: 0.25 });
   const Icon = feature.icon;
   const image = "image" in feature ? feature.image : undefined;
   const visual = "visual" in feature ? feature.visual : undefined;
+  const focus = feature.title === "阅读时长" ? "stats" : feature.title === "自定义主题" ? "theme" : feature.title === "AI 助手小窗" ? "window" : feature.title === "模型由你选择" ? "model" : undefined;
 
   return (
-    <article className="feature-card">
-      <div className={`feature-card-art ${image ? "feature-card-art--image" : `feature-card-art--${visual}`}`}>
-        {image ? (
-          <Image src={`${assetBasePath}/assets/${image}`} alt="" width={960} height={540} sizes="(max-width: 700px) 82vw, 300px" />
-        ) : <FeatureGraphic type={visual} />}
-        <span className="feature-card-mark"><Icon size={15} aria-hidden="true" /></span>
-      </div>
+    <article ref={cardRef} className={`feature-card ${inView ? "card-in-view" : ""}`}>
       <div className="feature-card-copy">
+        <span className="feature-card-mark"><Icon size={17} aria-hidden="true" /></span>
         <h3>{feature.title}</h3>
         <p>{feature.description}</p>
+      </div>
+      <div className={`feature-card-art ${image ? "feature-card-art--image" : `feature-card-art--${visual}`} ${focus ? `feature-card-art--focus focus-${focus}` : ""}`}>
+        {image ? (
+          <>
+            <Image src={`${assetBasePath}/assets/${image}`} alt="" width={960} height={540} sizes="(max-width: 700px) 82vw, 380px" />
+            {focus && <Image className="focus-detail" src={`${assetBasePath}/assets/${image}`} alt="" width={960} height={540} sizes="(max-width: 700px) 82vw, 380px" />}
+          </>
+        ) : <FeatureGraphic type={visual} />}
       </div>
     </article>
   );
@@ -149,10 +156,24 @@ function FeatureGraphic({ type }: { type?: string }) {
     return <div className="graphic-time" aria-hidden="true"><Clock3 size={34} /><span>阅读时长</span></div>;
   }
   if (type === "quote") {
-    return <div className="graphic-quote" aria-hidden="true"><Quote size={27} /><div><i /><i /><i /></div></div>;
+    return <div className="graphic-quote-preview" aria-hidden="true"><div className="quote-document"><strong>山间观察笔记</strong><i /><i /><i /><strong>林间的光</strong><i /><i /></div><span>人闲桂花落，夜静春山空。</span></div>;
+  }
+  if (type === "toc") {
+    return <div className="graphic-toc" aria-hidden="true"><div className="graphic-toc-document"><i /><i /><i /><i /><i /><i /><i /></div><div className="graphic-toc-rail"><i /><i /><i /><i /><i /><i /><i /></div></div>;
+  }
+  if (type === "typography") {
+    return <div className="graphic-typography" aria-hidden="true"><div className="graphic-typography-controls"><span>字号<i /></span><span>行距<i /></span><span>页面宽度<i /></span></div></div>;
+  }
+  if (type === "context") {
+    return <div className="graphic-context" aria-hidden="true">
+      <span className="graphic-context-frame" />
+      <p>阅读时，前后的语境往往藏着理解的线索。</p>
+      <p>选中的文字，是问题的起点。</p>
+      <p>结合上下文，回答也更加完整。</p>
+    </div>;
   }
   if (type === "assistant") {
-    return <div className="graphic-assistant"><span className="assistant-orb"><Sparkles size={23} aria-hidden="true" /></span><div><i /><i /><i /></div><strong>正在整理回答</strong></div>;
+    return <div className="graphic-idle-assistant" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><defs><radialGradient id="siteAssistantBody" cx="30%" cy="24%" r="78%"><stop offset="0%" stopColor="#F7FAFC" /><stop offset="44%" stopColor="#E8F0F4" /><stop offset="100%" stopColor="#D6E3EA" /></radialGradient></defs><g className="site-assistant-core"><circle cx="32" cy="32" r="23" fill="url(#siteAssistantBody)" stroke="#AFC3CF" strokeWidth="1.5" /><g className="site-assistant-face"><ellipse className="site-assistant-eye" cx="24.5" cy="31.5" rx="3.1" ry="4.3" fill="#58707C" /><ellipse className="site-assistant-eye" cx="39.5" cy="31.5" rx="3.1" ry="4.3" fill="#58707C" /></g></g></svg><div className="assistant-copy"><strong>Momo</strong><span /><span /><span /></div></div>;
   }
   return <div className="graphic-models"><span><SunMedium size={15} />OpenAI 兼容</span><span><MoonStar size={15} />Ollama</span><span className="graphic-models-check">✓</span></div>;
 }

@@ -1,18 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { Menu, Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { githubUrl } from "./site-links";
 
 const githubStars = process.env.NEXT_PUBLIC_GITHUB_STARS;
-const githubLabel = githubStars && /^\d+$/.test(githubStars)
-  ? `GitHub ☆ ${Number(githubStars).toLocaleString("en-US")}`
-  : "GitHub";
+const formattedStars = githubStars && /^\d+$/.test(githubStars)
+  ? Number(githubStars).toLocaleString("en-US")
+  : null;
 const links = [
   { label: "功能", href: "#features" },
   { label: "下载", href: "#download" },
-  { label: githubLabel, href: githubUrl, external: true },
+  { label: "GitHub", href: githubUrl, external: true },
 ];
 const assetBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -45,6 +45,7 @@ export function Navbar() {
               rel={link.external ? "noreferrer" : undefined}
             >
               {link.label}
+              {link.href === githubUrl && formattedStars && <span className="nav-stars" aria-label={`${formattedStars} stars`}><Star size={13} aria-hidden="true" />{formattedStars}</span>}
             </a>
           ))}
         </nav>
@@ -71,6 +72,7 @@ export function Navbar() {
             onClick={() => setOpen(false)}
           >
             {link.label}
+            {link.href === githubUrl && formattedStars && <span className="nav-stars" aria-label={`${formattedStars} stars`}><Star size={13} aria-hidden="true" />{formattedStars}</span>}
           </a>
         ))}
       </div>

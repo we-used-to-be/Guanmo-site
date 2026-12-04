@@ -1,3 +1,4 @@
+import { FirstVisibility } from "@/components/site/first-visibility";
 import { AiSection } from "@/components/site/ai-section";
 import { FaqSection } from "@/components/site/faq-section";
 import { Footer } from "@/components/site/footer";
@@ -29,6 +30,7 @@ export default function Home() {
     <>
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <main className="site-shell" id="main-content">
+      <FirstVisibility />
       <Navbar />
       <Hero />
       <div className="story">
